@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Portal de aplicaciones de Growth de FIBRAZO">
+<title>FIBRAZO Growth Hub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script defer src="./firebase-config.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header><img id="brand" alt="FIBRAZO. Primero internet. Después, todo."><div id="account" hidden><span id="identity"></span><button class="secondary" id="logout" type="button">Cerrar sesión</button></div></header>
+<main>
+<h1>Growth Hub</h1>
+<section id="signin" class="gate" aria-label="Inicio de sesión">
+  <button id="login" type="button" disabled>Iniciar sesión con Google</button>
+</section>
+<p id="status" role="status" aria-live="polite">Comprobando sesión…</p>
+<section id="catalog" class="grid" aria-label="Aplicaciones de Growth" hidden></section>
+</main>
+</body>
+</html>
