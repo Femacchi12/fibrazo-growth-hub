@@ -29,22 +29,42 @@ function renderCatalog(){
     get("catalog").append(article);
   }
 }
+const ALLOWED_DOMAIN="@fibrazo.com";
+const OWNER_EMAIL="fernandoemacchi@gmail.com";
+function isAuthorized(user){
+  const email=String(user?.email||"").trim().toLowerCase();
+  return !!user?.emailVerified && (email===OWNER_EMAIL || (/^[^@\s]+@fibrazo\.com$/.test(email) && email.endsWith(ALLOWED_DOMAIN)));
+}
+let deniedMessage="";
 function setSession(user){
-  get("signin").hidden=!!user;
+  const authorized=isAuthorized(user);
+  get("signin").hidden=authorized;
   get("account").hidden=!user;
-  get("identity").textContent=user?(user.email||user.displayName||"Sesión iniciada"):"";
+  get("identity").textContent=user?(user.email||"Sesión iniciada"):"";
   get("catalog").replaceChildren();
-  if(user)renderCatalog();
-  get("catalog").hidden=!user;
+  get("catalog").hidden=!authorized;
+  if(authorized)renderCatalog();
   login.disabled=false;
-  status.textContent="";
+  if(user&&!authorized)deniedMessage="Acceso denegado. Inicia sesión con una cuenta @fibrazo.com autorizada.";
+  if(authorized)deniedMessage="";
+  status.textContent=deniedMessage;
 }
 try{
   firebase.initializeApp(window.FIBRAZO_FIREBASE_CONFIG);
   const auth=firebase.auth();
-  auth.onAuthStateChanged(setSession,()=>{status.textContent="No se pudo comprobar la sesión.";});
+  auth.onAuthStateChanged(async user=>{
+    setSession(user);
+    if(user&&!isAuthorized(user)){
+      try{await auth.signOut();}
+      catch{status.textContent=deniedMessage+" Cierra la sesión para cambiar de cuenta.";}
+    }
+  },()=>{
+    setSession(null);
+    status.textContent="No se pudo comprobar la sesión.";
+  });
   login.addEventListener("click",async()=>{
     login.disabled=true;
+    deniedMessage="";
     status.textContent="Abriendo Google…";
     try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}
     catch(error){status.textContent=error.code==="auth/unauthorized-domain"?"El dominio del portal no está habilitado en Firebase.":"No se pudo iniciar sesión. Puedes intentarlo nuevamente.";}
