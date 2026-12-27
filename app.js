@@ -5,6 +5,7 @@ const apps=[
   ["Competencia","Inteligencia comercial","https://femacchi12.github.io/dashboard-competencia-fibrazo/","M5 19V9 M12 19V5 M19 19v-7"],
   ["Impacto Social","Escuelas, fundaciones y socialización","https://femacchi12.github.io/dash-impacto-social-fibrazo/","M3 10l9-6 9 6-9 6z M6 12v5l6 3 6-3v-5"],
   ["Redmine","Seguimiento de tickets","https://femacchi12.github.io/dashboard-redmine/","M4 5h16v14H4z M8 9h8 M8 13h8"],
+  ["Visuales FIBRAZO","Comparación de propuestas del Portal Mi Fibrazo","./visuales-fibrazo/","M3 5h8v14H3z M13 5h8v14h-8z M5 9h4 M15 9h4 M5 13h4 M15 13h4"],
   ["Tareas","Gestión de actividades corporativas",null,"M5 12l4 4 10-10"]
 ];
 const get=id=>document.getElementById(id);
