@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Visuales FIBRAZO | Growth Desarrollo Comercial</title><meta name="description" content="Comparador de visuales de FIBRAZO">
-<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="styles.css">
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="styles.css?v=20261228-nav">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script defer src="../firebase-config.js"></script><script defer src="app.js?v=20261228-assets"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script defer src="../firebase-config.js"></script><script defer src="app.js?v=20261228-nav"></script>
 </head><body><header><div class="header-inner"><a class="hub-return" href="../">← Growth Desarrollo Comercial</a><div class="brand" aria-label="FIBRAZO"><span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span>fibrazo</div><div class="session-actions"><span id="account-name" class="quiet"></span><button type="button" id="logout" hidden>Cerrar sesión</button></div></div></header>
 <main><section id="gate"><h1>Visuales FIBRAZO</h1><p id="gate-message" role="status">Comprobando sesión...</p><button class="primary" type="button" id="login" disabled>Iniciar sesión con Google</button></section>
-<div id="workspace" hidden><div class="review-head"><div><h1>Visuales FIBRAZO</h1><p>Portal Mi Fibrazo · Comparación de propuestas</p></div><div><span id="review-count">0 de 9 seleccionadas</span></div></div>
-<p class="quiet">Las propuestas compartidas son simulaciones de diseño. Las alternativas que cargues y tus elecciones son una revisión local en el navegador: no se publican ni constituyen una aprobación global. Exporta tu selección antes de cerrar o recargar.</p>
-<p class="quiet" id="protected-note" role="status" aria-live="polite">Las imágenes se cargan automáticamente después de comprobar tu sesión corporativa.</p>
-<nav class="scenario-nav" aria-label="Ir a un escenario"><a href="#punto-1">1. Sin primer pago</a><a href="#punto-2">2. Primer pago hecho</a><a href="#punto-3">3. Servicio activo</a><a href="#punto-4">4. Servicio suspendido</a><a href="#punto-5">5. Venta cancelada</a><a href="#punto-6">6. Instalación cancelada</a><a href="#punto-7">7. A desinstalar</a><a href="#punto-8">8. Desinstalado</a><a href="#punto-9">9. Mis atajos</a></nav>
+<div id="workspace" hidden><div class="workspace-layout"><aside class="scenario-sidebar"><nav class="scenario-nav" aria-label="Ir a un escenario"><a href="#punto-1"><span class="nav-num">1</span><span>Sin primer pago</span></a><a href="#punto-2"><span class="nav-num">2</span><span>Primer pago hecho</span></a><a href="#punto-3"><span class="nav-num">3</span><span>Servicio activo</span></a><a href="#punto-4"><span class="nav-num">4</span><span>Servicio suspendido</span></a><a href="#punto-5"><span class="nav-num">5</span><span>Venta cancelada</span></a><a href="#punto-6"><span class="nav-num">6</span><span>Instalación cancelada</span></a><a href="#punto-7"><span class="nav-num">7</span><span>A desinstalar</span></a><a href="#punto-8"><span class="nav-num">8</span><span>Desinstalado</span></a><a href="#punto-9"><span class="nav-num">9</span><span>Mis atajos</span></a></nav></aside><div class="workspace-content"><div class="review-head"><div><h1>Visuales FIBRAZO</h1><p>Portal Mi Fibrazo · Comparación de propuestas</p></div><div><span id="review-count">0 de 9 seleccionadas</span></div></div>
+<p class="quiet">Las propuestas compartidas son simulaciones de diseño. Las alternativas que cargues y tus elecciones son una revisión local en el navegador: no se publican ni constituyen una aprobación global.</p>
+<p class="quiet" id="protected-note" role="status" aria-live="polite" hidden></p>
+
 <section class="scenario-block" id="punto-1" aria-labelledby="titulo-1">
 <h2 class="scenario" id="titulo-1"><span class="num">1</span><span>El cliente aún no ha realizado el primer pago.</span></h2>
 <div class="statuses"><div class="status"><span>Estado del servicio:</span><strong class="">Pendiente</strong></div><div class="status"><span>Estado de instalación:</span><strong>Interesado sin pago</strong></div></div>
@@ -90,5 +90,5 @@
 </ol>
 </div></section>
 
-<div id="review-footer"><button id="export-review" type="button">Exportar selección</button><a class="quiet" href="https://fibrazo-visuales-portal.fe-macchi12.chatgpt.site/" target="_blank" rel="noopener">Abrir comparador original protegido</a></div>
-<p class="foot">Visuales de referencia con datos ficticios. Sin acciones sobre el servicio.</p></div></main></body></html>
+
+<p class="foot">Visuales de referencia con datos ficticios. Sin acciones sobre el servicio.</p></div></div></div></main></body></html>

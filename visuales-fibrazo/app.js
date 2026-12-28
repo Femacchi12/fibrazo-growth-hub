@@ -51,8 +51,7 @@ function addAlternative(section){
 const ASSET_ORIGIN="https://fibrazo-visuales-portal.fe-macchi12.chatgpt.site";
 let imageGeneration=0;
 function noteText(message){
-  const note=$("protected-note");note.replaceChildren(document.createTextNode(message+" "));
-  const link=document.createElement("a");link.href=ASSET_ORIGIN+"/";link.textContent="Abrir comparación original";link.target="_blank";link.rel="noopener";link.style.color="var(--green)";note.append(link);
+  const note=$("protected-note");note.textContent=message;note.hidden=!message;
 }
 function resetImages(){
   imageGeneration++;
@@ -63,17 +62,16 @@ function resetImages(){
 }
 function missingImage(img){
   img.hidden=true;
-  const link=document.createElement("a");link.href=img.dataset.src;link.textContent="Abrir imagen protegida";link.className="asset-link";link.target="_blank";link.rel="noopener";
-  const note=document.createElement("div");note.className="asset-missing";note.textContent="No se pudo cargar esta imagen con tu sesión. Puedes abrirla en el comparador original o cargar una copia local.";
+  const note=document.createElement("div");note.className="asset-missing";note.textContent="No se pudo cargar esta imagen. Puedes volver a cargar la página o añadir una copia local.";
   const upload=document.createElement("label");upload.className="file-button";upload.textContent="Cargar copia local";
   const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";upload.append(input);note.append(upload);
-  img.after(note,link);
+  img.after(note);
   input.addEventListener("change",()=>{const file=input.files[0];if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))return;const url=URL.createObjectURL(file);img.onload=()=>{img.hidden=false;note.hidden=true;URL.revokeObjectURL(url);};img.src=url;});
 }
 async function activateImages(user){
   const generation=++imageGeneration;
   const images=[...document.querySelectorAll("#workspace img[data-src]")];
-  noteText("Cargando las imágenes protegidas con tu sesión de FIBRAZO…");
+  noteText("");
   let assets={};
   try{
     const token=await user.getIdToken();
@@ -91,7 +89,7 @@ async function activateImages(user){
       loaded++;
     }else missingImage(img);
   }
-  noteText(loaded===images.length?"Visuales de referencia y propuestas originales cargadas con acceso protegido.":"Se cargaron "+loaded+" de "+images.length+" referencias. Si alguna no aparece, puedes abrir la fuente original.");
+  noteText(loaded===images.length?"":"No se pudieron cargar todas las imágenes. Actualiza la página si alguna referencia no aparece.");
 }
 sections.forEach(section=>{
   section.addEventListener("click",e=>{
@@ -102,11 +100,30 @@ sections.forEach(section=>{
   });
   addAlternative(section);addAlternative(section);
 });
-$("export-review").addEventListener("click",()=>{
-  const payload=sections.map(s=>({escenario:s.id,titulo:s.querySelector("h2").innerText,preferida:choices[s.id]||null,archivos:drafts.get(s.id+":"+choices[s.id])||[]}));
-  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-  const a=document.createElement("a");a.href=url;a.download="seleccion-visuales-fibrazo.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+
+// Highlight the current section while scrolling, without changing the URL.
+const navLinks=[...document.querySelectorAll(".scenario-nav a")];
+let navPending=false;
+function updateNavigation(){
+  navPending=false;
+  if($("workspace").hidden||!sections.length)return;
+  const offset=window.matchMedia("(max-width: 820px)").matches?110:55;
+  let current=sections[0];
+  for(const section of sections){
+    if(section.getBoundingClientRect().top<=offset)current=section;else break;
+  }
+  if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3)current=sections[sections.length-1];
+  for(const link of navLinks){
+    if(link.hash==="#"+current.id)link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  }
+}
+function queueNavigation(){
+  if(!navPending){navPending=true;requestAnimationFrame(updateNavigation);}
+}
+window.addEventListener("scroll",queueNavigation,{passive:true});
+window.addEventListener("resize",queueNavigation);
+window.addEventListener("hashchange",queueNavigation);
 function setSession(user){
   resetImages();
   const authorized=!!user && user.emailVerified && validEmail((user.email||"").toLowerCase());
@@ -119,7 +136,7 @@ function setSession(user){
     try{choices=JSON.parse(sessionStorage.getItem(userKey)||"{}");}catch{choices={};}
     // A local image draft does not persist if the page is closed or refreshed.
     for(const [key,value] of Object.entries(choices)){if(value!=="A")delete choices[key];}
-    activateImages(user);updateReview();
+    activateImages(user);updateReview();queueNavigation();
   }else{choices={};drafts.clear();updateReview();}
 }
 try{
