@@ -4,4 +4,6 @@ Dashboard de evaluación visual de Mi Fibrazo, independiente del portal producti
 
 Las alternativas aún no diseñadas se muestran vacías, no como propuestas aprobadas. Las elecciones y los archivos de prueba agregados en el navegador se guardan localmente por usuario; no son votaciones globales ni cambios productivos. Las alternativas compartidas se incorporan por cambios versionados en GitHub.
 
-Las imágenes corporativas existentes se mantienen protegidas hasta confirmar la modalidad de publicación. El dashboard no requiere ni realiza escrituras a los sistemas productivos.
+Las 25 imágenes originales únicas (26 referencias) se cargan con el ID token de Firebase mediante la ruta de lectura protegida del comparador Sites v22. No se guardan en el repositorio público. El servidor verifica identidad y dominio; la interfaz ofrece una referencia protegida si falla la carga. El dashboard no requiere ni realiza escrituras a los sistemas productivos.
+
+- 2026-12-28: incorporación de las imágenes del comparador original, sin cambios de diseño ni alternativas nuevas. No se modifican Apps Script ni otros dashboards. La prueba con una sesión real sigue siendo necesaria.

@@ -48,20 +48,50 @@ function addAlternative(section){
   card.append(head,empty,pics,actions);grid.append(card);
   updateReview();
 }
-function activateImages(){
+const ASSET_ORIGIN="https://fibrazo-visuales-portal.fe-macchi12.chatgpt.site";
+let imageGeneration=0;
+function noteText(message){
+  const note=$("protected-note");note.replaceChildren(document.createTextNode(message+" "));
+  const link=document.createElement("a");link.href=ASSET_ORIGIN+"/";link.textContent="Abrir comparación original";link.target="_blank";link.rel="noopener";link.style.color="var(--green)";note.append(link);
+}
+function resetImages(){
+  imageGeneration++;
   document.querySelectorAll("#workspace img[data-src]").forEach(img=>{
-    if(img.getAttribute("src")) return;
-    const url=img.dataset.src;
-    const link=document.createElement("a");link.href=url;link.textContent="Abrir imagen protegida";link.className="asset-link";link.target="_blank";link.rel="noopener";
-    img.addEventListener("error",()=>{
-      img.hidden=true;
-      const note=document.createElement("div");note.className="asset-missing";note.textContent="Vista protegida. Abre la imagen con tu sesión autorizada o cárgala localmente.";
-      const upload=document.createElement("label");upload.className="file-button";upload.textContent="Cargar copia local";
-      const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";upload.append(input);note.append(upload);img.after(note);
-      input.addEventListener("change",()=>{const file=input.files[0];if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))return;const url=URL.createObjectURL(file);img.onload=()=>{img.hidden=false;note.hidden=true;URL.revokeObjectURL(url);};img.src=url;});
-    },{once:true});
-    img.after(link);img.src=url;
+    img.removeAttribute("src");img.hidden=false;
+    img.parentElement.querySelectorAll(".asset-link,.asset-missing").forEach(el=>el.remove());
   });
+}
+function missingImage(img){
+  img.hidden=true;
+  const link=document.createElement("a");link.href=img.dataset.src;link.textContent="Abrir imagen protegida";link.className="asset-link";link.target="_blank";link.rel="noopener";
+  const note=document.createElement("div");note.className="asset-missing";note.textContent="No se pudo cargar esta imagen con tu sesión. Puedes abrirla en el comparador original o cargar una copia local.";
+  const upload=document.createElement("label");upload.className="file-button";upload.textContent="Cargar copia local";
+  const input=document.createElement("input");input.type="file";input.accept="image/png,image/jpeg,image/webp";upload.append(input);note.append(upload);
+  img.after(note,link);
+  input.addEventListener("change",()=>{const file=input.files[0];if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))return;const url=URL.createObjectURL(file);img.onload=()=>{img.hidden=false;note.hidden=true;URL.revokeObjectURL(url);};img.src=url;});
+}
+async function activateImages(user){
+  const generation=++imageGeneration;
+  const images=[...document.querySelectorAll("#workspace img[data-src]")];
+  noteText("Cargando las imágenes protegidas con tu sesión de FIBRAZO…");
+  let assets={};
+  try{
+    const token=await user.getIdToken();
+    const result=await fetch(ASSET_ORIGIN+"/growth-assets",{headers:{"X-Fibrazo-Firebase-Token":token},mode:"cors",credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
+    if(!result.ok)throw Error("No disponible");
+    assets=(await result.json()).assets||{};
+  }catch{}
+  if(generation!==imageGeneration)return;
+  let loaded=0;
+  for(const img of images){
+    const url=new URL(img.dataset.src), asset=url.origin===ASSET_ORIGIN&&assets[url.pathname];
+    if(asset&&/^image\/(png|webp)$/.test(asset.mime)&&typeof asset.data==="string"&&/^[A-Za-z0-9+/]+={0,2}$/.test(asset.data)){
+      img.src="data:"+asset.mime+";base64,"+asset.data;
+      img.addEventListener("error",()=>{if(generation===imageGeneration)missingImage(img);},{once:true});
+      loaded++;
+    }else missingImage(img);
+  }
+  noteText(loaded===images.length?"Visuales de referencia y propuestas originales cargadas con acceso protegido.":"Se cargaron "+loaded+" de "+images.length+" referencias. Si alguna no aparece, puedes abrir la fuente original.");
 }
 sections.forEach(section=>{
   section.addEventListener("click",e=>{
@@ -78,6 +108,7 @@ $("export-review").addEventListener("click",()=>{
   const a=document.createElement("a");a.href=url;a.download="seleccion-visuales-fibrazo.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 function setSession(user){
+  resetImages();
   const authorized=!!user && user.emailVerified && validEmail((user.email||"").toLowerCase());
   $("gate").hidden=authorized;$("workspace").hidden=!authorized;$("logout").hidden=!user;
   $("account-name").textContent=user?.email||"";
@@ -88,12 +119,12 @@ function setSession(user){
     try{choices=JSON.parse(sessionStorage.getItem(userKey)||"{}");}catch{choices={};}
     // A local image draft does not persist if the page is closed or refreshed.
     for(const [key,value] of Object.entries(choices)){if(value!=="A")delete choices[key];}
-    activateImages();updateReview();
+    activateImages(user);updateReview();
   }else{choices={};drafts.clear();updateReview();}
 }
 try{
   firebase.initializeApp(window.FIBRAZO_FIREBASE_CONFIG);const auth=firebase.auth();
-  auth.onAuthStateChanged(setSession,()=>{$("gate-message").textContent="No se pudo comprobar la sesión.";});
+  auth.onAuthStateChanged(setSession,()=>{setSession(null);$("gate-message").textContent="No se pudo comprobar la sesión.";});
   $("login").addEventListener("click",async()=>{
     $("login").disabled=true;
     try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}
